@@ -578,9 +578,10 @@ body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px
     var subject = "Painting quote request — " + serviceSelect.value + " in " + document.getElementById("fTown").value;
     var successBox = document.getElementById("formSuccess");
     var successText = document.getElementById("formSuccessText");
+    var form = e.currentTarget;
     successBox.hidden = true;
     if (SUBMISSION_URL) {
-      var submitButton = e.currentTarget.querySelector('button[type="submit"]');
+      var submitButton = form.querySelector('button[type="submit"]');
       submitButton.disabled = true;
       fetch(SUBMISSION_URL, {
         method: "POST",
@@ -597,7 +598,7 @@ body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px
       }).then(function () {
         successText.textContent = "Your request has been sent. We'll be in touch soon. If you don't hear from us, call (580) 570-7604 or email " + EMAIL + ".";
         successBox.hidden = false;
-        e.currentTarget.reset();
+        form.reset();
       }).catch(function () {
         successText.textContent = "We couldn't send your request. Please email " + EMAIL + " or call (580) 570-7604.";
         successBox.hidden = false;
