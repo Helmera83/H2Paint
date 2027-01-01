@@ -401,7 +401,7 @@ body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px
         </div>
         <div class="form-card">
           <h3>Request your free quote</h3>
-          <p>Fill this in and tap <strong>Email My Quote Request</strong> — your email app will open with your details addressed to us, ready for you to press send. Or copy the request and text or email it yourself. Helpful to include: rooms or surfaces, approximate size, current condition, and colors you're considering.</p>
+          <p>Send your project details directly to H² Paint Services. Helpful to include: rooms or surfaces, approximate size, current condition, and colors you're considering.</p>
           <form id="quoteForm" novalidate>
             <div class="field-row">
               <div class="field">
@@ -444,8 +444,9 @@ body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px
               <textarea id="fDetails" name="details" placeholder="e.g. Two bedrooms and a hallway, walls and trim. Some nail holes to patch. Thinking warm white…"></textarea>
             </div>
             <div class="form-status error" id="formError" role="alert" hidden style="margin-top:0"><p id="formErrorText"></p></div>
+            <div class="form-status success" id="formSuccess" role="status" aria-live="polite" hidden style="margin-top:0"><p id="formSuccessText"></p></div>
             <div class="form-actions">
-              <button class="btn btn-primary" type="submit" style="justify-content:center"><span class="ihb-inner"><span class="ihb-dot" aria-hidden="true"></span><span class="ihb-label">Email My Quote Request</span></span><span class="ihb-overlay" aria-hidden="true"><span>Email My Quote Request</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span></button>
+              <button class="btn btn-primary" type="submit" style="justify-content:center"><span class="ihb-inner"><span class="ihb-dot" aria-hidden="true"></span><span class="ihb-label">Send Quote Request</span></span><span class="ihb-overlay" aria-hidden="true"><span>Send Quote Request</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span></button>
               <button class="btn btn-secondary" type="button" id="copyBtn"><span class="ihb-inner"><span class="ihb-dot" aria-hidden="true"></span><span class="ihb-label">Copy Request</span></span><span class="ihb-overlay" aria-hidden="true"><span>Copy Request</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span></button>
             </div>
             <p class="small" id="copyMsg" role="status" hidden style="margin:0"></p>
@@ -504,6 +505,8 @@ body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px
 <script>
 (function () {
   var EMAIL = "h2paint.durant@gmail.com";
+  // Set this to the deployed Google Apps Script web app URL.
+  var SUBMISSION_URL = "";
   document.getElementById("year").textContent = new Date().getFullYear();
 
   // Marquee: four identical groups, as on the live site.
@@ -573,6 +576,37 @@ body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px
     e.preventDefault();
     if (!validate()) return;
     var subject = "Painting quote request — " + serviceSelect.value + " in " + document.getElementById("fTown").value;
+    var successBox = document.getElementById("formSuccess");
+    var successText = document.getElementById("formSuccessText");
+    var form = e.currentTarget;
+    successBox.hidden = true;
+    if (SUBMISSION_URL) {
+      var submitButton = form.querySelector('button[type="submit"]');
+      submitButton.disabled = true;
+      fetch(SUBMISSION_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          name: val("fName"),
+          phone: val("fPhone"),
+          email: val("fEmail"),
+          town: document.getElementById("fTown").value,
+          service: serviceSelect.value,
+          details: val("fDetails")
+        })
+      }).then(function () {
+        successText.textContent = "Your request has been sent. We'll be in touch soon. If you don't hear from us, call (580) 570-7604 or email " + EMAIL + ".";
+        successBox.hidden = false;
+        form.reset();
+      }).catch(function () {
+        successText.textContent = "We couldn't send your request. Please email " + EMAIL + " or call (580) 570-7604.";
+        successBox.hidden = false;
+      }).then(function () {
+        submitButton.disabled = false;
+      });
+      return;
+    }
     var link = document.createElement("a");
     link.href = "mailto:" + EMAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(requestText());
     document.body.appendChild(link);
